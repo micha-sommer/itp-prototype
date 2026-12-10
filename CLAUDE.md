@@ -10,7 +10,7 @@ Symfony 6.4 (PHP >= 8.1) registration app for an annual international judo compe
 
 ```shell
 composer install
-docker compose up -d                              # Postgres 14 + mailcatcher (docker-compose.override.yml)
+docker compose up -d --wait                       # MySQL 8 + mailcatcher (compose.yaml)
 php bin/console doctrine:migrations:migrate
 symfony serve                                     # or any PHP server with public/ as docroot
 
