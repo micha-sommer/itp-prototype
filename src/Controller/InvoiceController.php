@@ -12,6 +12,7 @@ use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -117,9 +118,10 @@ class InvoiceController extends AbstractController
 
         $pdf = $this->getInvoicePDF($invoice);
 
-        $pdf->Output('Rechnung.pdf');
-
-        return new Response(200);
+        return new Response($pdf->Output('Rechnung.pdf', 'S'), Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_INLINE, 'Rechnung.pdf'),
+        ]);
     }
 
     /**
