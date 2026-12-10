@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Symfony 6.4 (PHP >= 8.1) registration app for an annual international judo competition (ITP) and training camp (ITC) run by the Thüringer Judoverband. Clubs register an account, add contestants and officials, and book accommodation packages. Admins then create and send invoices. Server-rendered Twig + Bootstrap. There is no JS build step: vendored assets live in `public/js` and `public/styling`.
+Symfony 7.4 LTS (PHP >= 8.4) registration app for an annual international judo competition (ITP) and training camp (ITC) run by the Thüringer Judoverband. Clubs register an account, add contestants and officials, and book accommodation packages. Admins then create and send invoices. Server-rendered Twig + Bootstrap. There is no JS build step: vendored assets live in `public/js` and `public/styling`.
 
 ## Commands
 
@@ -20,13 +20,15 @@ php bin/console translation:extract --force --format=yaml --as-tree=9 de
 php bin/console translation:extract --force --format=yaml --as-tree=9 en
 
 php bin/console make:migration                    # after changing entities
-php bin/phpunit                                   # PHPUnit 9; tests/ has only bootstrap.php, no tests yet
+php bin/phpunit                                   # PHPUnit 12; tests/ has only bootstrap.php, no tests yet
 php bin/phpunit --filter SomeTest                 # single test
 ```
 
 No linter or formatter is configured. Follow `.editorconfig`.
 
-Production runs on shared hosting with PHP at `/usr/local/php8.1/bin/php`. `mailerscript.sh` restarts the messenger worker there.
+Production runs on shared hosting; `mailerscript.sh` restarts the messenger worker there with PHP at `/usr/local/php8.4/bin/php`.
+
+`composer.json` pins `config.platform.php` to 8.4 so the lock file stays installable on production even when developing on a newer PHP. Keep it in sync with the production PHP version. CSRF deliberately uses session tokens instead of the recipe's stateless mode (see `config/packages/csrf.yaml`); keep that when updating recipes.
 
 ## Architecture
 
