@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Symfony 6.4 (PHP >= 8.1) registration app for an annual international judo competition (ITP) and training camp (ITC) run by the Thüringer Judoverband. Clubs register an account, add contestants and officials, and book accommodation packages. Admins then create and send invoices. Server-rendered Twig + Bootstrap. There is no JS build step: vendored assets live in `public/js` and `public/styling`.
+
+## Commands
+
+```shell
+composer install
+docker compose up -d                              # Postgres 14 + mailcatcher (docker-compose.override.yml)
+php bin/console doctrine:migrations:migrate
+symfony serve                                     # or any PHP server with public/ as docroot
+
+php bin/console messenger:consume async -vv       # required for emails to actually be sent (async transport)
+
+php bin/console translation:extract --force --format=yaml --as-tree=9 de
+php bin/console translation:extract --force --format=yaml --as-tree=9 en
+
+php bin/console make:migration                    # after changing entities
+php bin/phpunit                                   # PHPUnit 9; tests/ has only bootstrap.php, no tests yet
+php bin/phpunit --filter SomeTest                 # single test
+```
+
+No linter or formatter is configured. Follow `.editorconfig`.
+
+Production runs on shared hosting with PHP at `/usr/local/php8.1/bin/php`. `mailerscript.sh` restarts the messenger worker there.
+
+## Architecture
+
+- **Domain**: `Registration` is both the club's registration and the security user (login by email; `ROLE_ADMIN` can impersonate via `switch_user`). It owns `Contestant`s, `Official`s and `Invoice`s, and each `Invoice` owns `InvoicePosition`s. All money and quantities are stored as integers ×100 (`*InHundreds` fields).
+- **Routing**: all routes are attribute-based and prefixed with `/{_locale}` (`de|en`, default `de`). Access control is a whitelist in `config/packages/security.yaml`, and the catch-all `^/` requires `ROLE_NOBODY`. **Any new route must get an explicit `access_control` entry, or it will be inaccessible.**
+- **Limits/deadline**: `AccommodationService` and `ContestantService` compute the remaining capacity from `app.limit.*`. `ContestantRepository` splits contestants into regular vs. late (higher entry fee) by `createdAt` relative to `app.deadline`. Both services are exposed to Twig as globals (`accommodation`, `contestant`).
+- **Invoices**: `InvoiceController::new` pre-fills positions (entry fees, ITC packages A–D single/shared, airport transfer) with **hard-coded prices in cents**. The quantities come from repository counts. Invoices can be rendered as a PDF (TCPDF) and emailed. Emails use inky/cssinliner Twig templates and go through Messenger (Doctrine transport).
+- **Activation**: when `app.is_active` is false, `/welcome` shows the waiting page instead of registration.
+- **Translations**: ICU message files `translations/messages+intl-icu.{de,en}.yaml`. Use translation keys in templates rather than literal text.
+
+## Yearly rollover
+
+Each season needs the same edits (see commits like "update to competition in 2026"), and the values are duplicated across files, so keep them in sync:
+- `config/services.yaml`: `app.year`, `app.deadline`, `app.is_active`, `app.limit.*`
+- `config/packages/twig.yaml` globals: `year`, `itp_count`, `itc_count`, `deadline`, `endDate` (human-readable strings)
+- `src/Controller/InvoiceController.php`: package and fee prices in `new()`
