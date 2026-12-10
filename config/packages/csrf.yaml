@@ -1,0 +1,4 @@
+# Session-based tokens on purpose: the recipe's stateless CSRF needs either an Origin/Referer
+# header or a JS double-submit cookie, and this app ships no JS for the latter.
+framework:
+    csrf_protection: true

@@ -111,14 +111,14 @@
                     <ul class="dropdown-menu">
                         <li>
                             <a class="dropdown-item"
-                               href="{{ path(app.request.get('_route',  'welcome'), app.request.attributes.get('_route_params')|merge({_locale:'de'})) }}">
+                               href="{{ path(app.request.attributes.get('_route', 'welcome'), app.request.attributes.get('_route_params')|merge({_locale:'de'})) }}">
                                 <img class="mb-2" src="{{ asset('images/Flag_of_DE.svg') }}" height="15" alt="DEU"/>
                                 {{ 'base.language.de'|trans }}
                             </a>
                         </li>
                         <li>
                             <a class="dropdown-item"
-                               href="{{ path(app.request.get('_route',  'welcome'), app.request.attributes.get('_route_params')|merge({_locale:'en'})) }}">
+                               href="{{ path(app.request.attributes.get('_route', 'welcome'), app.request.attributes.get('_route_params')|merge({_locale:'en'})) }}">
                                 <img class="mb-2" src="{{ asset('images/Flag_of_EN.svg') }}" height="15" alt="ENG"/>
                                 {{ 'base.language.en'|trans }}
                             </a>

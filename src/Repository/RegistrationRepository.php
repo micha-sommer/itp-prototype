@@ -65,7 +65,7 @@ class RegistrationRepository extends ServiceEntityRepository implements Password
         $result = $query
             ->select('r.country')
             ->distinct()
-            ->join(Contestant::class, 'c', Join::WITH, 'r.id = c.registration')
+            ->join(Contestant::class, 'c', Join::ON, 'r.id = c.registration')
             ->getQuery()
             ->getArrayResult()
         ;

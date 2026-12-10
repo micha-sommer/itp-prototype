@@ -8,6 +8,7 @@ use App\Form\RegistrationEditPasswordFormType;
 use App\Form\RegistrationFormType;
 use App\Security\EmailVerifier;
 use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,7 +19,7 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 
@@ -53,7 +54,7 @@ class RegistrationController extends AbstractController
                 )
             );
 
-            $registration->setTimestamp(new DateTime());
+            $registration->setTimestamp(new DateTimeImmutable());
             $entityManager->persist($registration);
             $entityManager->flush();
 
