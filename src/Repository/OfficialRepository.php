@@ -51,7 +51,7 @@ class OfficialRepository extends ServiceEntityRepository
 
     private function countByCriteria(Criteria $criteria): int
     {
-        return $this->_em->getUnitOfWork()->getEntityPersister($this->_entityName)->count($criteria);
+        return $this->matching($criteria)->count();
     }
 
     public function getPackACount(?Registration $registration): int

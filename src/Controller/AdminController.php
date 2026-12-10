@@ -7,7 +7,7 @@ use App\Repository\OfficialRepository;
 use App\Repository\RegistrationRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/{_locale<%app.supported_locales%>}/admin')]
 class AdminController extends AbstractController
