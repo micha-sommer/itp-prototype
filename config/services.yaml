@@ -13,6 +13,10 @@ parameters:
     app.deadline: '2027-03-03 23:59:59'
     app.limit.accommodation: 500
     app.limit.competition: 450
+    app.season_reset.keep_emails:
+        - 'm.remmos@gmail.com'
+        - 'webmaster@thueringer-judoverband.de'
+        - 'info@thueringer-judoverband.de'
 
 services:
     # default configuration for services in *this* file

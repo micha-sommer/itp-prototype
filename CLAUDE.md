@@ -45,3 +45,5 @@ Each season needs the same edits (see commits like "update to competition in 202
 - `config/services.yaml`: `app.year`, `app.deadline`, `app.is_active`, `app.limit.*`
 - `config/packages/twig.yaml` globals: `year`, `itp_count`, `itc_count`, `deadline`, `endDate` (human-readable strings)
 - `src/Controller/InvoiceController.php`: package and fee prices in `new()`
+
+Then clear last season's data on production with `php bin/console app:season:reset` (back up the database first; `--dry-run` shows what would be deleted). It deletes all contestants, officials, invoices and queued emails, plus every registration except those listed in `app.season_reset.keep_emails`, and resets the ID counters. It aborts if one of the registrations to keep does not exist.
