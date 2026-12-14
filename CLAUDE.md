@@ -35,15 +35,12 @@ Production runs on shared hosting; `mailerscript.sh` restarts the messenger work
 - **Domain**: `Registration` is both the club's registration and the security user (login by email; `ROLE_ADMIN` can impersonate via `switch_user`). It owns `Contestant`s, `Official`s and `Invoice`s, and each `Invoice` owns `InvoicePosition`s. All money and quantities are stored as integers ×100 (`*InHundreds` fields).
 - **Routing**: all routes are attribute-based and prefixed with `/{_locale}` (`de|en`, default `de`). Access control is a whitelist in `config/packages/security.yaml`, and the catch-all `^/` requires `ROLE_NOBODY`. **Any new route must get an explicit `access_control` entry, or it will be inaccessible.**
 - **Limits/deadline**: `AccommodationService` and `ContestantService` compute the remaining capacity from `app.limit.*`. `ContestantRepository` splits contestants into regular vs. late (higher entry fee) by `createdAt` relative to `app.deadline`. Both services are exposed to Twig as globals (`accommodation`, `contestant`).
-- **Invoices**: `InvoiceController::new` pre-fills positions (entry fees, ITC packages A–D single/shared, airport transfer) with **hard-coded prices in cents**. The quantities come from repository counts. Invoices can be rendered as a PDF (TCPDF) and emailed. Emails use inky/cssinliner Twig templates and go through Messenger (Doctrine transport).
+- **Invoices**: `InvoiceController::new` pre-fills positions (entry fees, ITC packages A–D single/shared, airport transfer) with prices in cents from `app.prices_in_cents`. The quantities come from repository counts. Invoices can be rendered as a PDF (TCPDF) and emailed. Emails use inky/cssinliner Twig templates and go through Messenger (Doctrine transport).
 - **Activation**: when `app.is_active` is false, `/welcome` shows the waiting page instead of registration.
 - **Translations**: ICU message files `translations/messages+intl-icu.{de,en}.yaml`. Use translation keys in templates rather than literal text.
 
 ## Yearly rollover
 
-Each season needs the same edits (see commits like "update to competition in 2026"), and the values are duplicated across files, so keep them in sync:
-- `config/services.yaml`: `app.year`, `app.deadline`, `app.is_active`, `app.limit.*`
-- `config/packages/twig.yaml` globals: `year`, `itp_count`, `itc_count`, `deadline`, `endDate` (human-readable strings)
-- `src/Controller/InvoiceController.php`: package and fee prices in `new()`
+Each season only needs edits to the parameters in `config/season.yaml` (imported by `config/services.yaml`) (see commits like "update to competition in 2026"): `app.year`, `app.itp_count` and `app.itc_count` (edition numbers, set by hand because some years were cancelled), `app.deadline` (late entry fee applies after it), `app.end_date` (no more changes by clubs after it), `app.prices_in_cents`, and if needed `app.is_active` and `app.limit.*`. The Twig globals reference these parameters.
 
 Then clear last season's data on production with `php bin/console app:season:reset` (back up the database first; `--dry-run` shows what would be deleted). It deletes all contestants, officials, invoices and queued emails, plus every registration except those listed in `app.season_reset.keep_emails`, and resets the ID counters. It aborts if one of the registrations to keep does not exist.

@@ -6,11 +6,11 @@ twig:
         '%kernel.project_dir%/public/images': images
 
     globals:
-        year: 2027
-        itp_count: 33
-        itc_count: 20
-        deadline: 'March 3, 2027 23:59'
-        endDate: 'March 18, 2027 23:59'
+        year: '%app.year%'
+        itp_count: '%app.itp_count%'
+        itc_count: '%app.itc_count%'
+        deadline: '%app.deadline%'
+        endDate: '%app.end_date%'
         accommodation: '@App\Service\AccommodationService'
         contestant: '@App\Service\ContestantService'
         accommodation_limit: '%app.limit.accommodation%'

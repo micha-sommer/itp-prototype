@@ -12,6 +12,7 @@ use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,6 +34,8 @@ class InvoiceController extends AbstractController
         RegistrationRepository $registrationRepository,
         ContestantRepository   $contestantRepository,
         OfficialRepository     $officialRepository,
+        #[Autowire('%app.prices_in_cents%')]
+        array                  $prices,
     ): Response
     {
         $registrationId = $request->query->get('registrationId');
@@ -48,24 +51,24 @@ class InvoiceController extends AbstractController
 
         $contestantCount = $contestantRepository->getRegularContestantCount($registration);
         $lateCount = $contestantRepository->getLateContestantCount($registration);
-        $this->createInvoicePosition($invoice, 'Startgeld (entry fee)', $contestantCount * 100, 5000);
-        $this->createInvoicePosition($invoice, 'erhöhtes Startgeld (increased entry fee)', $lateCount * 100, 8000);
+        $this->createInvoicePosition($invoice, 'Startgeld (entry fee)', $contestantCount * 100, $prices['entry_fee']);
+        $this->createInvoicePosition($invoice, 'erhöhtes Startgeld (increased entry fee)', $lateCount * 100, $prices['late_entry_fee']);
 
-        $this->createInvoicePosition($invoice, 'ITC: Paket A EZ (package A single)', 0, 26000);
-        $this->createInvoicePosition($invoice, 'ITC: Paket B EZ (package B single)', 0, 36000);
-        $this->createInvoicePosition($invoice, 'ITC: Paket C EZ (package C single)', 0, 46000);
-        $this->createInvoicePosition($invoice, 'ITC: Paket D EZ (package D single)', 0, 51000);
+        $this->createInvoicePosition($invoice, 'ITC: Paket A EZ (package A single)', 0, $prices['package_a_single']);
+        $this->createInvoicePosition($invoice, 'ITC: Paket B EZ (package B single)', 0, $prices['package_b_single']);
+        $this->createInvoicePosition($invoice, 'ITC: Paket C EZ (package C single)', 0, $prices['package_c_single']);
+        $this->createInvoicePosition($invoice, 'ITC: Paket D EZ (package D single)', 0, $prices['package_d_single']);
 
         $packACount = $contestantRepository->getPackACount($registration) + $officialRepository->getPackACount($registration);
         $packBCount = $contestantRepository->getPackBCount($registration) + $officialRepository->getPackBCount($registration);
         $packCCount = $contestantRepository->getPackCCount($registration) + $officialRepository->getPackCCount($registration);
         $packDCount = $contestantRepository->getPackDCount($registration) + $officialRepository->getPackDCount($registration);
-        $this->createInvoicePosition($invoice, 'ITC: Paket A DZ/MBZ (package A shared)', $packACount * 100, 22000);
-        $this->createInvoicePosition($invoice, 'ITC: Paket B DZ/MBZ (package B shared)', $packBCount * 100, 30000);
-        $this->createInvoicePosition($invoice, 'ITC: Paket C DZ/MBZ (package C shared)', $packCCount * 100, 38000);
-        $this->createInvoicePosition($invoice, 'ITC: Paket D DZ/MBZ (package D shared)', $packDCount * 100, 45000);
+        $this->createInvoicePosition($invoice, 'ITC: Paket A DZ/MBZ (package A shared)', $packACount * 100, $prices['package_a_shared']);
+        $this->createInvoicePosition($invoice, 'ITC: Paket B DZ/MBZ (package B shared)', $packBCount * 100, $prices['package_b_shared']);
+        $this->createInvoicePosition($invoice, 'ITC: Paket C DZ/MBZ (package C shared)', $packCCount * 100, $prices['package_c_shared']);
+        $this->createInvoicePosition($invoice, 'ITC: Paket D DZ/MBZ (package D shared)', $packDCount * 100, $prices['package_d_shared']);
 
-        $this->createInvoicePosition($invoice, 'Transportpauschale (transfer airport)', 0, 10000);
+        $this->createInvoicePosition($invoice, 'Transportpauschale (transfer airport)', 0, $prices['airport_transfer']);
 
         $entityManager->persist($invoice);
         $entityManager->flush();

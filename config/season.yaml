@@ -1,0 +1,21 @@
+parameters:
+    app.is_active: true
+    app.year: 2027
+    app.itp_count: 33
+    app.itc_count: 20
+    app.deadline: '2027-03-03 23:59:59'
+    app.end_date: '2027-03-18 23:59:59'
+    app.limit.accommodation: 500
+    app.limit.competition: 450
+    app.prices_in_cents:
+        entry_fee: 5000
+        late_entry_fee: 8000
+        package_a_single: 26000
+        package_b_single: 36000
+        package_c_single: 46000
+        package_d_single: 51000
+        package_a_shared: 22000
+        package_b_shared: 30000
+        package_c_shared: 38000
+        package_d_shared: 45000
+        airport_transfer: 10000
