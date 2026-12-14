@@ -12,6 +12,7 @@ Symfony 7.4 LTS (PHP >= 8.4) registration app for an annual international judo c
 composer install
 docker compose up -d --wait                       # MySQL 8 + mailcatcher (compose.yaml)
 php bin/console doctrine:migrations:migrate
+php bin/console doctrine:fixtures:load            # dev only: wipes the DB, then loads src/DataFixtures (admins = app.season_reset.keep_emails / 'testtest', clubs club1-4@example.com / 'password')
 symfony serve                                     # or any PHP server with public/ as docroot
 
 php bin/console messenger:consume async -vv       # required for emails to actually be sent (async transport)
